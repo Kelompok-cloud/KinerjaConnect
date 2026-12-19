@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>KinerjaConnect7</title>
-<meta name="description" content="Website belajar komunikasi kinerja dan feedback konstruktif dalam bahasa Indonesia. Berisi materi, empat langkah memberi feedback, enam soal latihan esai dengan draft tersimpan di browser, dan form masukan. Tampilan cerah berwarna seperti situs belajar atau LMS.">
+<title>KinerjaConnect</title>
+<meta name="description" content="Website belajar komunikasi kinerja dan feedback konstruktif dalam bahasa Indonesia. Berisi materi, empat langkah memberi feedback, enam soal latihan esai yang bisa dikirim langsung, dan form masukan. Tampilan cerah berwarna seperti situs belajar atau LMS.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cg stroke='%231E1B4B' stroke-width='2.5' stroke-linejoin='round' stroke-linecap='round'%3E%3Crect x='3' y='4' width='28' height='22' rx='9' fill='%238B5CF6'/%3E%3Cpath d='M10 26l-3 8 11-8' fill='%238B5CF6'/%3E%3Crect x='16' y='16' width='29' height='23' rx='9' fill='%23FFC83D'/%3E%3Cpath d='M39 39l4 7-12-7' fill='%23FFC83D'/%3E%3Cpath d='M23 28l5 5 8-10' fill='none' stroke-width='3.5'/%3E%3Ccircle cx='40' cy='8' r='4.5' fill='%23FF6B57'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap">
 <style>
 /* Layout: sticky nav, hero with before/after feedback card, colored material cards, reading block, 4-step path, essay practice, feedback form */
@@ -39,7 +40,8 @@ header.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;backgroun
   border-bottom:2px solid var(--line)}
 .nav-in{max-width:1080px;margin-inline:auto;display:flex;align-items:center;gap:16px;padding-block:10px}
 .logo{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:800;font-size:1.2rem;color:var(--ink);text-decoration:none}
-.logo b{display:grid;place-items:center;width:36px;height:36px;border-radius:12px 12px 12px 4px;background:var(--coral);color:var(--on-bright);font-size:1.1rem}
+.logo-mark{width:42px;height:42px;flex:none;display:block;transition:transform .2s}
+.logo:hover .logo-mark{transform:rotate(-6deg) scale(1.06)}
 .links{margin-left:auto;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
 .links a{white-space:nowrap;text-decoration:none;color:var(--ink);font-weight:600;font-size:.9rem;padding:8px 14px;border-radius:999px}
 .links a:hover{background:var(--indigo-t)}
@@ -48,8 +50,10 @@ header.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;backgroun
   text-decoration:none;cursor:pointer;color:var(--on-bright);box-shadow:4px 4px 0 var(--ink);transition:transform .15s,box-shadow .15s}
 .btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
 .btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
 .btn.sun{background:var(--sun)} .btn.coral{background:var(--coral)} .btn.teal{background:var(--teal)}
 .btn.plain{background:var(--surface);color:var(--ink)}
+.btn.indigo{background:var(--indigo);color:#fff}
 .eyebrow{display:inline-block;font-weight:600;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;padding:6px 12px;border-radius:999px;background:var(--sun);color:var(--on-bright)}
 
 .hero{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding-block:56px 40px}
@@ -126,8 +130,17 @@ textarea:focus,input:focus,select:focus{outline:none;border-color:var(--indigo)}
 .row{display:flex;flex-wrap:wrap;gap:14px;margin-top:22px;align-items:center}
 .status{font-size:.92rem;font-weight:600;min-height:1.5em}
 .status.err{color:#C2260F}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .status.err{color:#FF9C8E}}
+.status.ok{color:#0B6B60}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .status.err{color:#FF9C8E} :root:not([data-theme="light"]) .status.ok{color:#6EE7D6}}
 :root[data-theme="dark"] .status.err{color:#FF9C8E}
+:root[data-theme="dark"] .status.ok{color:#6EE7D6}
+
+.submit-box{margin-top:26px;background:var(--surface);border:2px solid var(--ink);border-radius:22px;padding:clamp(18px,3vw,28px);box-shadow:5px 5px 0 var(--ink)}
+.submit-box h3{font-size:1.3rem;margin-bottom:4px}
+.submit-box > p{color:var(--muted);font-size:.93rem;margin-bottom:16px}
+.id-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.id-grid label{font-weight:600;font-size:.9rem;display:block;margin-bottom:4px}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 
 .fb{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:32px;background:var(--indigo);color:#fff;border:2px solid var(--ink);border-radius:28px;padding:clamp(22px,4vw,44px);box-shadow:6px 6px 0 var(--ink)}
 .fb h2{font-size:clamp(1.7rem,3.4vw,2.4rem);font-weight:800;margin:14px 0}
@@ -150,10 +163,15 @@ footer strong{font-family:var(--display);color:var(--ink);font-size:1.1rem}
 .o{stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
 .ln{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
 .sticon{width:54px;height:54px;flex:none}
-.stars{display:block;width:210px;max-width:100%;height:auto;margin-top:22px}
-.idrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:22px}
-.idrow label{font-weight:600;font-size:.9rem;display:block;margin-bottom:4px}
-.btn:disabled{opacity:.6;cursor:wait;transform:none;box-shadow:4px 4px 0 var(--ink)}
+.rate{display:flex;gap:4px;margin-top:22px}
+.rate button{background:none;border:0;padding:2px;cursor:pointer;line-height:0;border-radius:10px;transition:transform .12s}
+.rate button:hover{transform:scale(1.15) rotate(-6deg)}
+.rate svg{display:block;width:clamp(34px,9vw,46px);height:auto;overflow:visible}
+.rate .st{fill:var(--surface);stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round;transition:fill .12s}
+.rate button.on .st{fill:var(--sun)}
+.rate button:focus-visible{outline-color:#fff}
+.rate-text{margin-top:10px;font-weight:600;min-height:1.7em}
+.rate-err{color:#FFD1CA;font-size:.88rem;font-weight:600;min-height:1.3em}
 @media (max-width:900px){
   .hero,.read,.fb{grid-template-columns:minmax(0,1fr)}
   .read aside{position:static}
@@ -163,7 +181,7 @@ footer strong{font-family:var(--display);color:var(--ink);font-size:1.1rem}
   .qs{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:600px){
-  .grid3,.tips,.steps{grid-template-columns:minmax(0,1fr)}
+  .grid3,.tips,.steps,.id-grid{grid-template-columns:minmax(0,1fr)}
   .step::after{display:none}
   .hero{padding-block:36px 24px}
   .logo span{display:none}
@@ -177,7 +195,14 @@ footer strong{font-family:var(--display);color:var(--ink);font-size:1.1rem}
 <body>
 <header class="nav">
   <div class="nav-in">
-    <a class="logo" href="#atas"><b>K</b><span>KinerjaConnect7</span></a>
+    <a class="logo" href="#atas" aria-label="KinerjaConnect, ke atas"><svg class="logo-mark" viewBox="0 0 48 48" aria-hidden="true">
+      <rect x="3" y="4" width="28" height="22" rx="9" class="f-violet o"/>
+      <path d="M10 26l-3 8 11-8" class="f-violet o"/>
+      <rect x="16" y="16" width="29" height="23" rx="9" class="f-sun o"/>
+      <path d="M39 39l4 7-12-7" class="f-sun o"/>
+      <path d="M23 28l5 5 8-10" class="ln" style="stroke-width:3.5"/>
+      <circle cx="40" cy="8" r="4.5" class="f-coral o"/>
+    </svg><span>KinerjaConnect</span></a>
     <nav class="links" aria-label="Navigasi">
       <a href="#materi">Materi</a>
       <a href="#ngobrol">Ngobrol Kinerja</a>
@@ -327,7 +352,7 @@ footer strong{font-family:var(--display);color:var(--ink);font-size:1.1rem}
     <div class="sec-head">
       <h2>Latihan esai</h2>
       <p>Kerjakan beberapa pertanyaan berikut dengan jawaban menggunakan pemahamanmu sendiri. Tidak ada pilihan ganda.</p>
-      <p><strong>Petunjuk:</strong> Jawab setiap pertanyaan secara singkat tetapi jelas. Gunakan contoh atau alasan jika diperlukan. Kamu dapat mengedit jawaban sebelum mengirimnya.</p>
+      <p><strong>Petunjuk:</strong> Jawab setiap pertanyaan secara singkat tetapi jelas. Gunakan contoh atau alasan jika diperlukan. Kamu dapat mengedit jawaban sebelum mengumpulkannya.</p>
     </div>
     <div class="quiz-bar">
       <div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0" id="meter"><i id="meterFill"></i></div>
@@ -341,17 +366,22 @@ footer strong{font-family:var(--display);color:var(--ink);font-size:1.1rem}
       <div class="q"><span class="n" style="background:var(--sun)">5</span><label for="e5">Apa yang sebaiknya dilakukan ketika seseorang tidak setuju dengan feedback yang kita berikan?</label><span class="hint">Jelaskan bagaimana cara merespons secara profesional.</span><textarea id="e5" data-q="5" placeholder="Tulis jawabanmu di sini..."></textarea><span class="count">0 karakter</span></div>
       <div class="q"><span class="n" style="background:var(--coral)">6</span><label for="e6">Mengapa mendengarkan merupakan bagian penting dalam proses feedback?</label><span class="hint">Jelaskan hubungan antara mendengarkan dan menemukan solusi.</span><textarea id="e6" data-q="6" placeholder="Tulis jawabanmu di sini..."></textarea><span class="count">0 karakter</span></div>
     </form>
-    <div class="idrow">
-      <div><label for="esNama">Nama</label><input id="esNama" type="text" placeholder="Nama kamu" autocomplete="name"><div class="err-msg" id="errEsNama"></div></div>
-      <div><label for="esEmail">Email (opsional)</label><input id="esEmail" type="email" placeholder="nama@email.com" autocomplete="email"><div class="err-msg" id="errEsEmail"></div></div>
+
+    <div class="submit-box">
+      <h3>Kumpulkan jawaban</h3>
+      <p>Isi identitasmu, lalu kirim semua jawaban langsung ke pengajar atau pengelola.</p>
+      <form id="submitForm" novalidate>
+        <div class="id-grid">
+          <div><label for="esNama">Nama</label><input id="esNama" type="text" placeholder="Nama kamu" autocomplete="name"><div class="err-msg" id="errEsNama"></div></div>
+          <div><label for="esEmail">Email</label><input id="esEmail" type="email" placeholder="nama@email.com" autocomplete="email"><div class="err-msg" id="errEsEmail"></div></div>
+        </div>
+        <div class="hp" aria-hidden="true"><label for="esWeb">Jangan diisi</label><input id="esWeb" type="text" tabindex="-1" autocomplete="off"></div>
+        <div class="row">
+          <button class="btn indigo" type="submit" id="sendEssay">Kirim jawaban</button>
+        </div>
+      </form>
+      <p class="status" id="essayStatus" role="status" aria-live="polite"></p>
     </div>
-    <div class="row">
-      <button class="btn coral" type="button" id="sendEssay">Kirim jawaban esai</button>
-      <button class="btn plain" type="button" id="copyAll">Salin semua jawaban</button>
-      <button class="btn sun" type="button" id="saveDraft">Simpan draft di browser</button>
-      <button class="btn plain" type="button" id="clearDraft">Hapus draft</button>
-    </div>
-    <p class="status" id="essayStatus" role="status" aria-live="polite"></p>
   </section>
 
   <section id="feedback">
@@ -359,22 +389,26 @@ footer strong{font-family:var(--display);color:var(--ink);font-size:1.1rem}
       <div>
         <span class="eyebrow">Bagikan feedback</span>
         <h2>Bagaimana pengalaman belajarmu?</h2>
-        <p class="sub">Sampaikan pendapatmu tentang materi dan pengalaman belajar. Isi formulir di samping, lalu kirim. Masukanmu langsung diterima pengelola.</p>
-        <svg class="stars" viewBox="0 0 250 48" aria-hidden="true">
-          <polygon points="24,4 30,18 45,19 33,29 37,44 24,36 11,44 15,29 3,19 18,18" class="f-sun o"/>
-          <polygon points="74,4 80,18 95,19 83,29 87,44 74,36 61,44 65,29 53,19 68,18" class="f-sun o"/>
-          <polygon points="124,4 130,18 145,19 133,29 137,44 124,36 111,44 115,29 103,19 118,18" class="f-sun o"/>
-          <polygon points="174,4 180,18 195,19 183,29 187,44 174,36 161,44 165,29 153,19 168,18" class="f-sun o"/>
-          <polygon points="224,4 230,18 245,19 233,29 237,44 224,36 211,44 215,29 203,19 218,18" class="f-surface o"/>
-        </svg>
+        <p class="sub">Sampaikan pendapatmu tentang materi dan pengalaman belajar. Isi formulir, lalu kirim langsung ke pengajar atau pengelola.</p>
+        <div class="rate" id="rate" role="radiogroup" aria-label="Seberapa bermanfaat materi ini?">
+          <button type="button" role="radio" aria-checked="false" aria-label="1 bintang, tidak bermanfaat"><svg viewBox="0 0 48 48" aria-hidden="true"><polygon class="st" points="24,4 30,18 45,19 33,29 37,44 24,36 11,44 15,29 3,19 18,18"/></svg></button>
+          <button type="button" role="radio" aria-checked="false" aria-label="2 bintang, kurang bermanfaat"><svg viewBox="0 0 48 48" aria-hidden="true"><polygon class="st" points="24,4 30,18 45,19 33,29 37,44 24,36 11,44 15,29 3,19 18,18"/></svg></button>
+          <button type="button" role="radio" aria-checked="false" aria-label="3 bintang, cukup bermanfaat"><svg viewBox="0 0 48 48" aria-hidden="true"><polygon class="st" points="24,4 30,18 45,19 33,29 37,44 24,36 11,44 15,29 3,19 18,18"/></svg></button>
+          <button type="button" role="radio" aria-checked="false" aria-label="4 bintang, bermanfaat"><svg viewBox="0 0 48 48" aria-hidden="true"><polygon class="st" points="24,4 30,18 45,19 33,29 37,44 24,36 11,44 15,29 3,19 18,18"/></svg></button>
+          <button type="button" role="radio" aria-checked="false" aria-label="5 bintang, sangat bermanfaat"><svg viewBox="0 0 48 48" aria-hidden="true"><polygon class="st" points="24,4 30,18 45,19 33,29 37,44 24,36 11,44 15,29 3,19 18,18"/></svg></button>
+        </div>
+        <p class="rate-text" id="rateText">Ketuk bintang untuk menilai materi ini.</p>
+        <p class="rate-err" id="errNilai" role="alert"></p>
       </div>
       <form id="fbForm" novalidate>
         <div><label for="fbNama">Nama</label><input id="fbNama" type="text" placeholder="Nama kamu" autocomplete="name"><div class="err-msg" id="errNama"></div></div>
         <div><label for="fbEmail">Email</label><input id="fbEmail" type="email" placeholder="nama@email.com" autocomplete="email"><div class="err-msg" id="errEmail"></div></div>
-        <div><label for="fbNilai">Seberapa bermanfaat materi ini?</label>
-          <select id="fbNilai"><option value="">Pilih penilaian</option><option>5 - Sangat bermanfaat</option><option>4 - Bermanfaat</option><option>3 - Cukup bermanfaat</option><option>2 - Kurang bermanfaat</option><option>1 - Tidak bermanfaat</option></select><div class="err-msg" id="errNilai"></div></div>
+        <input id="fbNilai" type="hidden" value="">
         <div><label for="fbSaran">Feedback / saran</label><textarea id="fbSaran" placeholder="Tuliskan pendapat atau saran kamu..."></textarea><div class="err-msg" id="errSaran"></div></div>
-        <button class="btn teal" type="submit" id="fbSend">Kirim feedback</button>
+        <div class="hp" aria-hidden="true"><label for="fbWeb">Jangan diisi</label><input id="fbWeb" type="text" tabindex="-1" autocomplete="off"></div>
+        <div class="row" style="margin-top:0">
+          <button class="btn teal" type="submit" id="sendFb">Kirim feedback</button>
+        </div>
         <p class="status" id="fbStatus" role="status" aria-live="polite"></p>
       </form>
     </div>
@@ -382,19 +416,17 @@ footer strong{font-family:var(--display);color:var(--ink);font-size:1.1rem}
 </main>
 
 <footer>
-  <strong>KinerjaConnect7</strong>
+  <strong>KinerjaConnect</strong>
   <p>Belajar berkomunikasi, memberi feedback, dan berkembang bersama.</p>
   <p>© 2026 • Website pembelajaran</p>
 </footer>
 
 <script>
 (function(){
-  var KEY='kinerjaconnect7-draft';
+  var LAZY_URL='https://api.lazyforms.com/f/3eb6c83b-cb24-4f71-b4c0-cd254353e8b6';
   var areas=[].slice.call(document.querySelectorAll('#essay textarea'));
   var st=document.getElementById('essayStatus');
-  function safeGet(){try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}}
-  function safeSet(v){try{localStorage.setItem(KEY,JSON.stringify(v));return true}catch(e){return false}}
-  function say(el,msg,err){el.textContent=msg;el.className='status'+(err?' err':'')}
+  function say(el,msg,type){el.textContent=msg;el.className='status'+(type==='err'||type===true?' err':type==='ok'?' ok':'')}
   function refresh(){
     var done=0;
     areas.forEach(function(a){
@@ -408,63 +440,76 @@ footer strong{font-family:var(--display);color:var(--ink);font-size:1.1rem}
     document.getElementById('meterText').textContent=done+' dari 6 terjawab';
     return done;
   }
-  var saved=safeGet();
-  if(saved){areas.forEach(function(a){if(saved[a.id])a.value=saved[a.id]});}
   areas.forEach(function(a){a.addEventListener('input',function(){refresh();say(st,'')})});
   refresh();
-  function copyText(text,el,okMsg){
-    function fallback(){say(el,'Salin otomatis tidak didukung di sini. Blok dan salin teks secara manual.',true)}
-    try{
-      navigator.clipboard.writeText(text).then(function(){say(el,okMsg)},fallback);
-    }catch(e){fallback()}
-  }
-  document.getElementById('saveDraft').addEventListener('click',function(){
-    var o={};areas.forEach(function(a){o[a.id]=a.value});
-    say(st,safeSet(o)?'Draft tersimpan di browser ini.':'Draft tidak bisa disimpan di browser ini.',!1);
-  });
-  document.getElementById('clearDraft').addEventListener('click',function(){
-    try{localStorage.removeItem(KEY)}catch(e){}
-    areas.forEach(function(a){a.value=''});refresh();say(st,'Draft dan semua jawaban dihapus.');
-  });
-  document.getElementById('copyAll').addEventListener('click',function(){
-    var done=refresh();
-    if(done===0){say(st,'Isi minimal satu jawaban dulu sebelum menyalin.',true);return}
-    var qs=areas.map(function(a){return a.parentNode.querySelector('label').textContent});
-    var txt=areas.map(function(a,i){return (i+1)+'. '+qs[i]+'\n'+(a.value.trim()||'(belum dijawab)')}).join('\n\n');
-    copyText(txt,st,'Jawaban disalin ('+done+' dari 6 terisi).');
-  });
-  var ENDPOINT='https://formspree.io/f/moejekwq';
-  var sendBtn=document.getElementById('sendEssay');
-  ['EsNama','EsEmail'].forEach(function(k){document.getElementById('es'+k.slice(2)).addEventListener('input',function(){document.getElementById('err'+k).textContent='';say(st,'')})});
-  sendBtn.addEventListener('click',function(){
-    var done=refresh();
+
+  /* Kirim jawaban ke LazyForms */
+  var sf=document.getElementById('submitForm'),sendBtn=document.getElementById('sendEssay');
+  ['Nama','Email'].forEach(function(k){document.getElementById('es'+k).addEventListener('input',function(){document.getElementById('errEs'+k).textContent='';say(st,'')})});
+  sf.addEventListener('submit',function(ev){
+    ev.preventDefault();
+    if(document.getElementById('esWeb').value){return} /* honeypot anti-spam */
     var nama=document.getElementById('esNama').value.trim();
     var email=document.getElementById('esEmail').value.trim();
     var ok=true;
     document.getElementById('errEsNama').textContent='';document.getElementById('errEsEmail').textContent='';
     if(!nama){document.getElementById('errEsNama').textContent='Isi nama kamu.';ok=false}
-    if(email&&!/^\S+@\S+\.\S+$/.test(email)){document.getElementById('errEsEmail').textContent='Isi email yang valid, misalnya nama@email.com.';ok=false}
-    if(done===0){say(st,'Isi minimal satu jawaban dulu sebelum mengirim.',true);return}
-    if(!ok){say(st,'Lengkapi isian yang ditandai.',true);return}
-    var qs=areas.map(function(a){return a.parentNode.querySelector('label').textContent});
-    var txt=areas.map(function(a,i){return (i+1)+'. '+qs[i]+'\n'+(a.value.trim()||'(belum dijawab)')}).join('\n\n');
-    var data={nama:nama,_subject:'Jawaban Latihan Esai KinerjaConnect7 - '+nama,message:txt};
-    if(email)data.email=email;
-    sendBtn.disabled=true;say(st,'Mengirim jawaban...');
-    fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(data)})
-      .then(function(r){return r.json().catch(function(){return {}}).then(function(j){return {ok:r.ok,j:j}})})
-      .then(function(res){
-        sendBtn.disabled=false;
-        if(res.ok){say(st,'Jawaban terkirim ('+done+' dari 6 terisi). Terima kasih, '+nama+'.')}
-        else{var m=(res.j&&res.j.errors||[]).map(function(e){return e.message}).join(' ');say(st,'Gagal mengirim. '+(m||'Coba lagi beberapa saat lagi.'),true)}
+    if(!/^\S+@\S+\.\S+$/.test(email)){document.getElementById('errEsEmail').textContent='Isi email yang valid, misalnya nama@email.com.';ok=false}
+    var done=refresh();
+    if(done===0){say(st,'Isi minimal satu jawaban dulu sebelum mengirim.','err');return}
+    if(!ok){say(st,'Lengkapi nama dan email dulu.','err');return}
+    if(done<6&&!window.confirm('Baru '+done+' dari 6 soal terjawab. Tetap kirim sekarang?'))return;
+
+    var data=new FormData();
+    data.append('nama',nama);
+    data.append('email',email);
+    data.append('jumlah_terjawab',done+' dari 6');
+    areas.forEach(function(a,i){
+      data.append('soal_'+(i+1),a.parentNode.querySelector('label').textContent);
+      data.append('jawaban_'+(i+1),a.value.trim()||'(belum dijawab)');
+    });
+    data.append('waktu_kirim',new Date().toLocaleString('id-ID'));
+
+    sendBtn.disabled=true;sendBtn.textContent='Mengirim...';
+    say(st,'Mengirim jawaban...');
+    fetch(LAZY_URL,{method:'POST',body:data,headers:{'Accept':'application/json'}})
+      .then(function(r){
+        if(!r.ok)throw new Error('HTTP '+r.status);
+        say(st,'Jawaban berhasil dikirim. Terima kasih, '+nama+'!','ok');
       })
-      .catch(function(){sendBtn.disabled=false;say(st,'Tidak bisa terhubung ke Formspree. Periksa koneksi internet lalu coba lagi, atau pakai Salin semua jawaban.',true)});
+      .catch(function(){
+        say(st,'Jawaban gagal dikirim. Periksa koneksi internet lalu coba lagi. Jawabanmu masih tersimpan di halaman ini selama tidak ditutup.','err');
+      })
+      .then(function(){sendBtn.disabled=false;sendBtn.textContent='Kirim jawaban'});
   });
+
   var f=document.getElementById('fbForm'),fs=document.getElementById('fbStatus');
   var ids=['Nama','Email','Nilai','Saran'];
   ids.forEach(function(k){document.getElementById('fb'+k).addEventListener('input',function(){document.getElementById('err'+k).textContent='';say(fs,'')})});
-  f.addEventListener('submit',function(ev){
-    ev.preventDefault();
+  /* Bintang penilaian interaktif */
+  var rate=document.getElementById('rate'),stars=[].slice.call(rate.querySelectorAll('button'));
+  var rateText=document.getElementById('rateText'),fbNilai=document.getElementById('fbNilai');
+  var RL=['1 - Tidak bermanfaat','2 - Kurang bermanfaat','3 - Cukup bermanfaat','4 - Bermanfaat','5 - Sangat bermanfaat'];
+  var RT_DEFAULT='Ketuk bintang untuk menilai materi ini.';
+  var cur=0;
+  function paint(n){stars.forEach(function(b,i){b.classList.toggle('on',i<n)})}
+  function setRate(n){
+    cur=n;fbNilai.value=n?RL[n-1]:'';
+    rateText.textContent=n?RL[n-1]:RT_DEFAULT;
+    stars.forEach(function(b,i){b.setAttribute('aria-checked',String(i+1===n))});
+    paint(n);
+    document.getElementById('errNilai').textContent='';say(fs,'');
+  }
+  stars.forEach(function(b,i){
+    b.addEventListener('click',function(){setRate(i+1===cur?0:i+1)});
+    b.addEventListener('mouseenter',function(){paint(i+1)});
+    b.addEventListener('focus',function(){paint(i+1)});
+    b.addEventListener('blur',function(){paint(cur)});
+  });
+  rate.addEventListener('mouseleave',function(){paint(cur)});
+  var FB_URL='https://api.lazyforms.com/f/41de9389-8f1e-4906-aaeb-8b3e5852ac00';
+  var fbBtn=document.getElementById('sendFb');
+  function fbValues(){
     var v={Nama:document.getElementById('fbNama').value.trim(),Email:document.getElementById('fbEmail').value.trim(),Nilai:document.getElementById('fbNilai').value,Saran:document.getElementById('fbSaran').value.trim()};
     var ok=true;
     function bad(k,m){document.getElementById('err'+k).textContent=m;ok=false}
@@ -472,18 +517,32 @@ footer strong{font-family:var(--display);color:var(--ink);font-size:1.1rem}
     if(!/^\S+@\S+\.\S+$/.test(v.Email))bad('Email','Isi email yang valid, misalnya nama@email.com.');
     if(!v.Nilai)bad('Nilai','Pilih salah satu penilaian.');
     if(!v.Saran)bad('Saran','Tulis pendapat atau saran singkat.');
-    if(!ok){say(fs,'Lengkapi isian yang ditandai.',true);return}
-    var btn=document.getElementById('fbSend');
-    var payload={nama:v.Nama,email:v.Email,penilaian:v.Nilai,message:v.Saran,_subject:'Feedback KinerjaConnect7 - '+v.Nama};
-    btn.disabled=true;say(fs,'Mengirim feedback...');
-    fetch('https://formspree.io/f/xeaealda',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)})
-      .then(function(r){return r.json().catch(function(){return {}}).then(function(j){return {ok:r.ok,j:j}})})
-      .then(function(res){
-        btn.disabled=false;
-        if(res.ok){f.reset();say(fs,'Feedback terkirim. Terima kasih, '+v.Nama+'.')}
-        else{var m=(res.j&&res.j.errors||[]).map(function(e){return e.message}).join(' ');say(fs,'Gagal mengirim. '+(m||'Coba lagi beberapa saat lagi.'),true)}
+    if(!ok){say(fs,'Lengkapi isian yang ditandai.','err');return null}
+    return v;
+  }
+  f.addEventListener('submit',function(ev){
+    ev.preventDefault();
+    if(document.getElementById('fbWeb').value)return; /* honeypot anti-spam */
+    var v=fbValues();if(!v)return;
+    var data=new FormData();
+    data.append('nama',v.Nama);
+    data.append('email',v.Email);
+    data.append('penilaian',v.Nilai);
+    data.append('feedback',v.Saran);
+    data.append('waktu_kirim',new Date().toLocaleString('id-ID'));
+    fbBtn.disabled=true;fbBtn.textContent='Mengirim...';
+    say(fs,'Mengirim feedback...');
+    fetch(FB_URL,{method:'POST',body:data,headers:{'Accept':'application/json'}})
+      .then(function(r){
+        if(!r.ok)throw new Error('HTTP '+r.status);
+        say(fs,'Feedback berhasil dikirim. Terima kasih, '+v.Nama+'!','ok');
+        document.getElementById('fbSaran').value='';
+        setRate(0);say(fs,'Feedback berhasil dikirim. Terima kasih, '+v.Nama+'!','ok');
       })
-      .catch(function(){btn.disabled=false;say(fs,'Tidak bisa terhubung ke Formspree. Periksa koneksi internet lalu coba lagi.',true)});
+      .catch(function(){
+        say(fs,'Feedback gagal dikirim. Periksa koneksi lalu coba lagi.','err');
+      })
+      .then(function(){fbBtn.disabled=false;fbBtn.textContent='Kirim feedback'});
   });
 })();
 </script>
