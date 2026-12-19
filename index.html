@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>KinerjaConnect7</title>
+<meta name="description" content="Website belajar komunikasi kinerja dan feedback konstruktif dalam bahasa Indonesia. Berisi materi, empat langkah memberi feedback, enam soal latihan esai dengan draft tersimpan di browser, dan form masukan. Tampilan cerah berwarna seperti situs belajar atau LMS.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: sticky nav, hero with before/after feedback card, colored material cards, reading block, 4-step path, essay practice, feedback form */
+:root{
+  --bg:#F7F5FF; --surface:#FFFFFF; --ink:#1E1B4B; --muted:#55527A; --line:#DDD9F5;
+  --indigo:#4F46E5; --coral:#FF6B57; --sun:#FFC83D; --teal:#14B8A6; --violet:#8B5CF6;
+  --indigo-t:#E6E5FF; --coral-t:#FFE3DD; --sun-t:#FFF1C7; --teal-t:#D2F4EE; --violet-t:#EDE4FF;
+  --on-bright:#1E1B4B; --link:#4338CA; --nav:#FFFFFF;
+  --display:'Bricolage Grotesque','Trebuchet MS',system-ui,sans-serif;
+  --body:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#12102B; --surface:#1C1A3D; --ink:#F1EFFF; --muted:#B4B1D9; --line:#38346E;
+  --indigo-t:#2A2778; --coral-t:#4A2530; --sun-t:#463A16; --teal-t:#12413F; --violet-t:#38256B;
+  --link:#A9A4FF; --nav:#181536; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12102B; --surface:#1C1A3D; --ink:#F1EFFF; --muted:#B4B1D9; --line:#38346E;
+  --indigo-t:#2A2778; --coral-t:#4A2530; --sun-t:#463A16; --teal-t:#12413F; --violet-t:#38256B;
+  --link:#A9A4FF; --nav:#181536; color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--nav);z-index:30}
+h1,h2,h3{font-family:var(--display);line-height:1.12;margin:0;text-wrap:balance;letter-spacing:-.01em}
+p{margin:0}
+a{color:var(--link)}
+:focus-visible{outline:3px solid var(--indigo);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1080px;margin-inline:auto}
+header.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--nav);
+  margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding-inline:max(16px,env(safe-area-inset-left,0px));
+  border-bottom:2px solid var(--line)}
+.nav-in{max-width:1080px;margin-inline:auto;display:flex;align-items:center;gap:16px;padding-block:10px}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:800;font-size:1.2rem;color:var(--ink);text-decoration:none}
+.logo b{display:grid;place-items:center;width:36px;height:36px;border-radius:12px 12px 12px 4px;background:var(--coral);color:var(--on-bright);font-size:1.1rem}
+.links{margin-left:auto;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.links a{white-space:nowrap;text-decoration:none;color:var(--ink);font-weight:600;font-size:.9rem;padding:8px 14px;border-radius:999px}
+.links a:hover{background:var(--indigo-t)}
+.links a.cta{background:var(--indigo);color:#fff}
+.btn{display:inline-flex;align-items:center;gap:8px;font:600 1rem var(--body);padding:13px 24px;border-radius:14px;border:2px solid var(--ink);
+  text-decoration:none;cursor:pointer;color:var(--on-bright);box-shadow:4px 4px 0 var(--ink);transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.btn.sun{background:var(--sun)} .btn.coral{background:var(--coral)} .btn.teal{background:var(--teal)}
+.btn.plain{background:var(--surface);color:var(--ink)}
+.eyebrow{display:inline-block;font-weight:600;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;padding:6px 12px;border-radius:999px;background:var(--sun);color:var(--on-bright)}
+
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding-block:56px 40px}
+.hero h1{font-size:clamp(2.3rem,5.4vw,4rem);font-weight:800;margin:18px 0}
+.hero h1 mark{background:linear-gradient(transparent 58%,var(--sun) 58%);color:inherit;padding:0 4px}
+.hero p.lead{font-size:1.15rem;color:var(--muted);max-width:52ch}
+.hero .actions{display:flex;flex-wrap:wrap;gap:16px;margin-top:28px}
+.stage{position:relative;min-width:0;padding:28px 0 28px 28px}
+.blob{position:absolute;border-radius:50%;z-index:0}
+.blob.a{width:210px;height:210px;background:var(--violet-t);top:-6px;right:-10px}
+.blob.b{width:120px;height:120px;background:var(--teal-t);bottom:-8px;left:0}
+.blob.c{width:60px;height:60px;background:var(--coral);right:30px;bottom:40px}
+.bubble{position:relative;z-index:1;border:2px solid var(--ink);border-radius:20px;padding:16px 18px;max-width:92%;background:var(--surface)}
+.bubble small{display:block;font-weight:600;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
+.bubble.bad{background:var(--coral-t);border-bottom-left-radius:4px;transform:rotate(-2deg)}
+.bubble.bad p{text-decoration:line-through;text-decoration-color:var(--coral);text-decoration-thickness:2px}
+.bubble.good{background:var(--teal-t);border-bottom-right-radius:4px;margin:18px 0 0 auto;transform:rotate(1.5deg)}
+.bubble.bad small{color:#B32D1B} .bubble.good small{color:#0B6B60}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .bubble.bad small{color:#FF9C8E} :root:not([data-theme="light"]) .bubble.good small{color:#6EE7D6}}
+:root[data-theme="dark"] .bubble.bad small{color:#FF9C8E} :root[data-theme="dark"] .bubble.good small{color:#6EE7D6}
+
+section{padding-block:48px}
+.sec-head{display:flex;flex-direction:column;gap:10px;max-width:60ch;margin-bottom:28px}
+.sec-head h2{font-size:clamp(1.7rem,3.6vw,2.5rem);font-weight:800}
+.sec-head p{color:var(--muted)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.card{border:2px solid var(--ink);border-radius:22px;padding:26px;display:flex;flex-direction:column;gap:12px;min-width:0;box-shadow:5px 5px 0 var(--ink);color:var(--ink)}
+.card.c1{background:var(--indigo-t)} .card.c2{background:var(--coral-t)} .card.c3{background:var(--teal-t)}
+.card .tag{align-self:flex-start;font-family:var(--display);font-weight:800;font-size:.95rem;padding:3px 12px;border-radius:999px;background:var(--ink);color:var(--bg)}
+.card h3{font-size:1.4rem}
+.card p{font-size:.97rem}
+.tips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.tip{background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:20px;min-width:0;transition:border-color .15s,transform .15s}
+.tip:hover{border-color:var(--ink);transform:translateY(-3px)}
+.dot{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;font-weight:700;font-size:.85rem;color:var(--on-bright);margin-bottom:10px}
+.tip h3{font-size:1.1rem;margin-bottom:6px}
+.tip p{font-size:.92rem;color:var(--muted)}
+
+.read{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:40px;align-items:start;background:var(--surface);border:2px solid var(--line);border-radius:28px;padding:clamp(22px,4vw,44px)}
+.read aside{position:sticky;top:96px}
+.read aside h2{font-size:clamp(1.6rem,3vw,2.2rem);font-weight:800;margin:14px 0}
+.read aside p{color:var(--muted)}
+.prose{max-width:65ch;display:flex;flex-direction:column;gap:16px}
+.prose h3{font-size:1.4rem}
+.quote{border-radius:14px;padding:14px 18px;font-size:.97rem}
+.quote.no{background:var(--coral-t)} .quote.yes{background:var(--teal-t)} .quote.ok{background:var(--sun-t)}
+.quote{color:var(--ink)}
+
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;counter-reset:s}
+.step{border:2px solid var(--ink);border-radius:22px;padding:22px;color:var(--on-bright);display:flex;flex-direction:column;gap:8px;position:relative;min-width:0}
+.step:nth-child(1){background:var(--sun)} .step:nth-child(2){background:var(--coral)}
+.step:nth-child(3){background:var(--teal)} .step:nth-child(4){background:var(--violet);color:#fff}
+.step small{font-weight:600;letter-spacing:.12em;font-size:.72rem}
+.step h3{font-size:1.6rem;font-weight:800}
+.step p{font-size:.93rem}
+.step::after{content:"→";position:absolute;right:-17px;top:50%;font-size:1.3rem;font-weight:700;z-index:2;color:var(--ink)}
+.step:last-child::after{display:none}
+
+.quiz-bar{display:flex;align-items:center;gap:14px;margin-bottom:22px;flex-wrap:wrap}
+.meter{flex:1;min-width:160px;height:14px;border-radius:999px;border:2px solid var(--ink);background:var(--surface);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--coral),var(--sun),var(--teal));transition:width .3s}
+.quiz-bar span{font-weight:600;font-size:.9rem}
+.qs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.q{background:var(--surface);border:2px solid var(--line);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.q:focus-within{border-color:var(--indigo)}
+.q.done{border-color:var(--teal)}
+.q .n{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;font:800 1rem var(--display);color:var(--on-bright)}
+.q label{font-family:var(--display);font-weight:700;font-size:1.1rem;line-height:1.3}
+.q .hint{font-size:.88rem;color:var(--muted)}
+textarea,input,select{font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:12px 14px;width:100%;min-width:0}
+textarea{min-height:120px;resize:vertical}
+textarea:focus,input:focus,select:focus{outline:none;border-color:var(--indigo)}
+.count{font-size:.8rem;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.row{display:flex;flex-wrap:wrap;gap:14px;margin-top:22px;align-items:center}
+.status{font-size:.92rem;font-weight:600;min-height:1.5em}
+.status.err{color:#C2260F}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .status.err{color:#FF9C8E}}
+:root[data-theme="dark"] .status.err{color:#FF9C8E}
+
+.fb{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:32px;background:var(--indigo);color:#fff;border:2px solid var(--ink);border-radius:28px;padding:clamp(22px,4vw,44px);box-shadow:6px 6px 0 var(--ink)}
+.fb h2{font-size:clamp(1.7rem,3.4vw,2.4rem);font-weight:800;margin:14px 0}
+.fb p.sub{color:#E3E1FF}
+.fb form{display:flex;flex-direction:column;gap:14px;background:var(--surface);color:var(--ink);border-radius:20px;padding:22px}
+.fb label{font-weight:600;font-size:.9rem;display:block;margin-bottom:4px}
+.err-msg{font-size:.82rem;color:#C2260F;min-height:1.1em}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .err-msg{color:#FF9C8E}}
+:root[data-theme="dark"] .err-msg{color:#FF9C8E}
+footer{padding-block:36px 24px;text-align:center;color:var(--muted);font-size:.9rem}
+footer strong{font-family:var(--display);color:var(--ink);font-size:1.1rem}
+
+.ill{display:block;width:100%;height:auto}
+.scene{position:relative;z-index:1;margin-bottom:6px}
+.card .ill{border-radius:14px;background:var(--surface);border:2px solid var(--ink)}
+.aside-ill{margin-top:22px;max-width:300px}
+.f-coral{fill:var(--coral)} .f-sun{fill:var(--sun)} .f-teal{fill:var(--teal)} .f-violet{fill:var(--violet)} .f-indigo{fill:var(--indigo)}
+.f-ct{fill:var(--coral-t)} .f-tt{fill:var(--teal-t)} .f-vt{fill:var(--violet-t)} .f-it{fill:var(--indigo-t)} .f-st{fill:var(--sun-t)}
+.f-surface{fill:var(--surface)} .f-ink{fill:var(--ink)} .f-skin1{fill:#F2B88F} .f-skin2{fill:#B9794D} .f-hair{fill:#2B2350}
+.o{stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.ln{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.sticon{width:54px;height:54px;flex:none}
+.stars{display:block;width:210px;max-width:100%;height:auto;margin-top:22px}
+.idrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:22px}
+.idrow label{font-weight:600;font-size:.9rem;display:block;margin-bottom:4px}
+.btn:disabled{opacity:.6;cursor:wait;transform:none;box-shadow:4px 4px 0 var(--ink)}
+@media (max-width:900px){
+  .hero,.read,.fb{grid-template-columns:minmax(0,1fr)}
+  .read aside{position:static}
+  .grid3,.tips{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .step:nth-child(2)::after{display:none}
+  .qs{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:600px){
+  .grid3,.tips,.steps{grid-template-columns:minmax(0,1fr)}
+  .step::after{display:none}
+  .hero{padding-block:36px 24px}
+  .logo span{display:none}
+  .btn{width:100%;justify-content:center}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<header class="nav">
+  <div class="nav-in">
+    <a class="logo" href="#atas"><b>K</b><span>KinerjaConnect7</span></a>
+    <nav class="links" aria-label="Navigasi">
+      <a href="#materi">Materi</a>
+      <a href="#ngobrol">Ngobrol Kinerja</a>
+      <a href="#langkah">4 Langkah</a>
+      <a href="#latihan" class="cta">Latihan</a>
+      <a href="#feedback">Feedback</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="atas">
+  <div class="hero">
+    <div>
+      <span class="eyebrow">Belajar • Praktik • Evaluasi</span>
+      <h1>Umpan balik yang baik dimulai dari <mark>komunikasi</mark> yang baik.</h1>
+      <p class="lead">Pelajari cara menyampaikan dan menerima feedback secara jelas, objektif, dan membangun agar komunikasi kinerja menjadi lebih efektif.</p>
+      <div class="actions">
+        <a class="btn sun" href="#materi">Pelajari materi</a>
+        <a class="btn plain" href="#latihan">Kerjakan latihan esai</a>
+      </div>
+    </div>
+    <div class="stage" role="img" aria-label="Contoh feedback yang kurang baik dan versi yang konstruktif">
+      <span class="blob a"></span><span class="blob b"></span><span class="blob c"></span>
+      <svg class="scene" viewBox="0 0 420 210" aria-hidden="true">
+        <ellipse cx="210" cy="198" rx="190" ry="8" class="f-it"/>
+        <rect x="64" y="108" width="84" height="88" rx="34" class="f-coral o"/>
+        <circle cx="106" cy="78" r="27" class="f-skin1 o"/>
+        <path d="M79 74a27 27 0 0 1 54 0c-12-9-36-11-54 0z" class="f-hair o"/>
+        <circle cx="98" cy="82" r="2.6" class="f-ink"/><circle cx="116" cy="82" r="2.6" class="f-ink"/>
+        <path d="M98 92q9 8 18 0" class="ln"/>
+        <rect x="272" y="108" width="84" height="88" rx="34" class="f-teal o"/>
+        <circle cx="314" cy="78" r="27" class="f-skin2 o"/>
+        <path d="M287 80a27 27 0 1 1 54 0c0-14-8-26-27-26s-27 12-27 26z" class="f-hair o"/>
+        <circle cx="306" cy="82" r="2.6" class="f-ink"/><circle cx="322" cy="82" r="2.6" class="f-ink"/>
+        <path d="M306 92q8 7 16 0" class="ln"/>
+        <rect x="128" y="14" width="86" height="46" rx="16" class="f-sun o"/>
+        <path d="M148 60l-8 14 22-14" class="f-sun o"/>
+        <circle cx="153" cy="37" r="4" class="f-ink"/><circle cx="171" cy="37" r="4" class="f-ink"/><circle cx="189" cy="37" r="4" class="f-ink"/>
+        <rect x="228" y="42" width="86" height="46" rx="16" class="f-tt o"/>
+        <path d="M296 88l10 14-24-14" class="f-tt o"/>
+        <path d="M250 66l10 10 18-20" class="ln" style="stroke-width:4"/>
+        <path d="M196 120l5 11 11 5-11 5-5 11-5-11-11-5 11-5z" class="f-violet o"/>
+        <circle cx="236" cy="150" r="7" class="f-coral o"/>
+      </svg>
+      <div class="bubble bad"><small>Kurang baik</small><p>“Kamu memang tidak bertanggung jawab.”</p></div>
+      <div class="bubble good"><small>Konstruktif</small><p>“Tugas kemarin dikumpulkan melewati waktu yang sudah disepakati, sehingga pekerjaan berikutnya ikut tertunda.”</p></div>
+    </div>
+  </div>
+
+  <section id="materi">
+    <div class="sec-head">
+      <h2>Materi utama</h2>
+      <p>Tiga materi utama yang menjadi dasar dalam memahami komunikasi kinerja dan pemberian feedback secara efektif.</p>
+    </div>
+    <div class="grid3">
+      <article class="card c1"><svg class="ill" viewBox="0 0 240 120" aria-hidden="true">
+        <line x1="24" y1="102" x2="216" y2="102" class="ln"/>
+        <rect x="38" y="66" width="34" height="36" rx="5" class="f-sun o"/>
+        <rect x="84" y="46" width="34" height="56" rx="5" class="f-coral o"/>
+        <rect x="130" y="30" width="34" height="72" rx="5" class="f-teal o"/>
+        <path d="M44 52l44-18 40-4" class="ln" stroke-dasharray="5 6"/>
+        <circle cx="194" cy="42" r="22" class="f-surface o"/><circle cx="194" cy="42" r="13" class="f-violet o"/><circle cx="194" cy="42" r="4.5" class="f-ink"/>
+      </svg><span class="tag">01</span><h3>Komunikasi kinerja</h3>
+        <p>Proses menyampaikan informasi mengenai hasil kerja, target, harapan, dan perkembangan seseorang secara jelas dan terarah. Komunikasi yang baik membantu menyamakan pemahaman antara pemberi dan penerima informasi, mengurangi kesalahpahaman, serta mendorong pencapaian tujuan bersama.</p></article>
+      <article class="card c2"><svg class="ill" viewBox="0 0 240 120" aria-hidden="true">
+        <rect x="26" y="14" width="124" height="64" rx="20" class="f-teal o"/>
+        <path d="M54 78l-10 22 32-22" class="f-teal o"/>
+        <path d="M62 46l16 16 30-32" class="ln" style="stroke-width:6;stroke:#fff"/>
+        <rect x="136" y="54" width="82" height="48" rx="16" class="f-sun o"/>
+        <path d="M200 102l10 12-24-12" class="f-sun o"/>
+        <path d="M156 70h42M156 84h28" class="ln"/>
+        <circle cx="204" cy="22" r="8" class="f-violet o"/>
+      </svg><span class="tag">02</span><h3>Feedback konstruktif</h3>
+        <p>Umpan balik yang diberikan berdasarkan fakta atau perilaku yang dapat diamati, untuk membantu seseorang mempertahankan hal yang sudah baik dan memperbaiki hal yang masih kurang. Sebaiknya spesifik, objektif, disampaikan dengan empati, dan diikuti solusi atau langkah perbaikan yang jelas.</p></article>
+      <article class="card c3"><svg class="ill" viewBox="0 0 240 120" aria-hidden="true">
+        <path d="M70 80V62a50 50 0 0 1 100 0v18" class="ln" style="stroke-width:7"/>
+        <rect x="56" y="62" width="30" height="46" rx="12" class="f-coral o"/>
+        <rect x="154" y="62" width="30" height="46" rx="12" class="f-coral o"/>
+        <path d="M100 60q8 -10 0 -20M120 66q14 -18 0 -36M140 60q8 -10 0 -20" class="ln" style="stroke:var(--violet);stroke-width:4"/>
+        <circle cx="26" cy="30" r="6" class="f-sun o"/><circle cx="214" cy="28" r="6" class="f-sun o"/>
+      </svg><span class="tag">03</span><h3>Mendengarkan aktif</h3>
+        <p>Kemampuan memahami pesan dan sudut pandang orang lain dengan penuh perhatian. Sikap ini membantu menciptakan komunikasi dua arah, mengurangi kesalahpahaman, dan membuat proses feedback menjadi lebih terbuka.</p></article>
+    </div>
+  </section>
+
+  <section id="pendukung">
+    <div class="sec-head">
+      <h2>Materi pendukung</h2>
+      <p>Hal-hal penting yang membantu menerapkan komunikasi kinerja dan feedback secara efektif.</p>
+    </div>
+    <div class="tips">
+      <div class="tip"><span class="dot" style="background:var(--sun)">1</span><h3>Lebih jelas</h3><p>Sampaikan contoh perilaku atau hasil kerja yang konkret sehingga penerima feedback memahami bagian yang perlu diperhatikan.</p></div>
+      <div class="tip"><span class="dot" style="background:var(--coral)">2</span><h3>Lebih objektif</h3><p>Gunakan fakta dan pengamatan, bukan asumsi atau penilaian pribadi yang dapat membuat komunikasi menjadi defensif.</p></div>
+      <div class="tip"><span class="dot" style="background:var(--teal)">3</span><h3>Lebih membangun</h3><p>Feedback sebaiknya mengarah pada solusi dan langkah perbaikan yang dapat dilakukan setelah percakapan.</p></div>
+      <div class="tip"><span class="dot" style="background:var(--violet);color:#fff">4</span><h3>Komunikasi empatik</h3><p>Gunakan bahasa yang menghargai perasaan dan sudut pandang orang lain agar feedback dapat diterima tanpa mengurangi ketegasan pesan.</p></div>
+      <div class="tip"><span class="dot" style="background:var(--sun)">5</span><h3>Berikan solusi</h3><p>Sertakan saran atau langkah perbaikan yang realistis agar feedback dapat langsung diterapkan.</p></div>
+      <div class="tip"><span class="dot" style="background:var(--coral)">6</span><h3>Tepat waktu</h3><p>Sampaikan feedback pada waktu yang tepat agar situasi masih relevan dan pembahasannya lebih mudah dipahami.</p></div>
+    </div>
+  </section>
+
+  <section id="ngobrol">
+    <div class="read">
+      <aside>
+        <span class="eyebrow" style="background:var(--teal)">Bacaan</span>
+        <h2>Ngobrol soal kinerja tanpa bikin canggung</h2>
+        <p>Komunikasi kinerja akan terasa lebih mudah kalau kita tahu apa yang perlu disampaikan, mau mendengarkan, dan tidak langsung menyalahkan orang lain.</p>
+        <svg class="ill aside-ill" viewBox="0 0 260 170" aria-hidden="true">
+          <rect x="10" y="118" width="70" height="40" rx="6" class="f-sun o"/>
+          <rect x="80" y="86" width="70" height="72" rx="6" class="f-coral o"/>
+          <rect x="150" y="54" width="70" height="104" rx="6" class="f-teal o"/>
+          <line x1="185" y1="54" x2="185" y2="16" class="ln"/>
+          <path d="M185 16h32l-8 10 8 10h-32z" class="f-violet o"/>
+          <circle cx="45" cy="92" r="12" class="f-skin1 o"/><rect x="34" y="102" width="22" height="16" rx="8" class="f-indigo o"/>
+          <path d="M112 62l4 8 8 4-8 4-4 8-4-8-8-4 8-4z" class="f-sun o"/>
+        </svg>
+      </aside>
+      <div class="prose">
+        <h3>Bangun komunikasi yang jelas dan terbuka</h3>
+        <p>Dalam pekerjaan atau kerja kelompok, masalah sering muncul bukan karena orang tidak mau bekerja, tetapi karena informasi yang disampaikan kurang jelas. Karena itu, komunikasi kinerja perlu membahas lebih dari sekadar hasil akhir. Kita juga perlu membicarakan proses yang sudah dilakukan, kendala yang muncul, dan hal apa yang masih perlu diperbaiki.</p>
+        <p>Saat menyampaikan sesuatu, mulai dari fakta yang memang terjadi. Hindari kalimat yang langsung menyalahkan atau menilai pribadi. Jelaskan bagian yang perlu diperhatikan dengan bahasa yang sederhana, lalu berikan kesempatan kepada orang lain untuk menjelaskan sudut pandangnya. Dengan begitu, percakapan terasa lebih seimbang dan tidak seperti sedang menghakimi.</p>
+        <div class="quote no"><strong>Daripada:</strong> “Kamu memang tidak bertanggung jawab.”</div>
+        <div class="quote yes"><strong>Lebih baik:</strong> “Tugas kemarin dikumpulkan melewati waktu yang sudah disepakati, sehingga pekerjaan berikutnya ikut tertunda.”</div>
+        <p>Setelah itu, lanjutkan dengan mencari tahu kendalanya dan menentukan apa yang bisa dilakukan agar hal yang sama tidak terulang.</p>
+        <p>Selain menyampaikan masalah, pembicaraan kinerja juga perlu membahas hal yang sudah dilakukan dengan baik. Apresiasi yang spesifik dapat membuat orang mengetahui perilaku apa yang perlu dipertahankan.</p>
+        <div class="quote ok"><strong>Contoh apresiasi:</strong> “Presentasimu sudah runtut dan mudah dipahami karena kamu memberikan contoh yang jelas.”</div>
+        <p>Dengan cara ini, percakapan tidak hanya berisi kritik, tetapi juga penguatan terhadap hal-hal positif.</p>
+        <p>Ketika menerima feedback, dengarkan sampai selesai dan jangan langsung membela diri. Jika ada bagian yang belum jelas, tanyakan contoh atau penjelasan lebih lanjut. Setelah itu, tentukan langkah yang bisa dilakukan, siapa yang bertanggung jawab, dan kapan perbaikannya akan dilihat kembali.</p>
+        <p>Intinya, komunikasi kinerja yang baik bukan tentang siapa yang paling benar. Tujuannya adalah memahami kondisi, menghargai kontribusi, menyampaikan hal yang perlu diperbaiki, dan mencari langkah yang bisa dilakukan bersama. Kalau komunikasi dilakukan dengan jelas dan saling menghargai, feedback akan lebih mudah diterima dan hubungan kerja juga tetap terjaga.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="langkah">
+    <div class="sec-head">
+      <h2>4 langkah memberikan feedback</h2>
+      <p>Gunakan alur sederhana ini saat melakukan percakapan kinerja.</p>
+    </div>
+    <div class="steps">
+      <div class="step"><svg class="sticon" viewBox="0 0 48 48" aria-hidden="true"><circle cx="20" cy="20" r="12" fill="rgba(255,255,255,.7)" stroke="currentColor" stroke-width="3"/><path d="M29 29l12 12" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg><small>LANGKAH 01</small><h3>Amati</h3><p>Kenali situasi dan perilaku yang benar-benar terjadi.</p></div>
+      <div class="step"><svg class="sticon" viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="7" width="38" height="26" rx="10" fill="rgba(255,255,255,.7)" stroke="currentColor" stroke-width="3"/><path d="M14 33l-4 10 14-10" fill="rgba(255,255,255,.7)" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M14 17h20M14 24h12" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><small>LANGKAH 02</small><h3>Jelaskan</h3><p>Sampaikan fakta dengan bahasa yang spesifik dan mudah dipahami.</p></div>
+      <div class="step"><svg class="sticon" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 30v-6a16 16 0 0 1 32 0v6" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><rect x="5" y="28" width="11" height="15" rx="5" fill="rgba(255,255,255,.7)" stroke="currentColor" stroke-width="3"/><rect x="32" y="28" width="11" height="15" rx="5" fill="rgba(255,255,255,.7)" stroke="currentColor" stroke-width="3"/></svg><small>LANGKAH 03</small><h3>Dengarkan</h3><p>Beri ruang untuk menjelaskan sudut pandang dan kendala.</p></div>
+      <div class="step"><svg class="sticon" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18" fill="rgba(255,255,255,.7)" stroke="currentColor" stroke-width="3"/><path d="M14 25l8 8 13-16" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><small>LANGKAH 04</small><h3>Sepakati</h3><p>Tentukan solusi atau tindakan perbaikan yang realistis.</p></div>
+    </div>
+  </section>
+
+  <section id="latihan">
+    <div class="sec-head">
+      <h2>Latihan esai</h2>
+      <p>Kerjakan beberapa pertanyaan berikut dengan jawaban menggunakan pemahamanmu sendiri. Tidak ada pilihan ganda.</p>
+      <p><strong>Petunjuk:</strong> Jawab setiap pertanyaan secara singkat tetapi jelas. Gunakan contoh atau alasan jika diperlukan. Kamu dapat mengedit jawaban sebelum mengirimnya.</p>
+    </div>
+    <div class="quiz-bar">
+      <div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0" id="meter"><i id="meterFill"></i></div>
+      <span id="meterText">0 dari 6 terjawab</span>
+    </div>
+    <form id="essay" class="qs" novalidate>
+      <div class="q"><span class="n" style="background:var(--sun)">1</span><label for="e1">Apa yang dimaksud dengan feedback konstruktif?</label><span class="hint">Jelaskan dengan bahasamu sendiri dan berikan ciri-cirinya.</span><textarea id="e1" data-q="1" placeholder="Tulis jawabanmu di sini..."></textarea><span class="count">0 karakter</span></div>
+      <div class="q"><span class="n" style="background:var(--coral)">2</span><label for="e2">Mengapa feedback sebaiknya berfokus pada perilaku, bukan pribadi?</label><span class="hint">Jelaskan dampaknya terhadap penerima feedback.</span><textarea id="e2" data-q="2" placeholder="Tulis jawabanmu di sini..."></textarea><span class="count">0 karakter</span></div>
+      <div class="q"><span class="n" style="background:var(--teal)">3</span><label for="e3">Bagaimana cara menyampaikan kritik tanpa membuat orang merasa diserang?</label><span class="hint">Jelaskan langkah atau bahasa yang menurutmu tepat.</span><textarea id="e3" data-q="3" placeholder="Tulis jawabanmu di sini..."></textarea><span class="count">0 karakter</span></div>
+      <div class="q"><span class="n" style="background:var(--violet);color:#fff">4</span><label for="e4">Berikan contoh feedback yang kurang baik, lalu ubah menjadi feedback yang konstruktif.</label><span class="hint">Gunakan contoh situasi di lingkungan kuliah, organisasi, atau pekerjaan.</span><textarea id="e4" data-q="4" placeholder="Tulis contoh dan perbaikannya..."></textarea><span class="count">0 karakter</span></div>
+      <div class="q"><span class="n" style="background:var(--sun)">5</span><label for="e5">Apa yang sebaiknya dilakukan ketika seseorang tidak setuju dengan feedback yang kita berikan?</label><span class="hint">Jelaskan bagaimana cara merespons secara profesional.</span><textarea id="e5" data-q="5" placeholder="Tulis jawabanmu di sini..."></textarea><span class="count">0 karakter</span></div>
+      <div class="q"><span class="n" style="background:var(--coral)">6</span><label for="e6">Mengapa mendengarkan merupakan bagian penting dalam proses feedback?</label><span class="hint">Jelaskan hubungan antara mendengarkan dan menemukan solusi.</span><textarea id="e6" data-q="6" placeholder="Tulis jawabanmu di sini..."></textarea><span class="count">0 karakter</span></div>
+    </form>
+    <div class="idrow">
+      <div><label for="esNama">Nama</label><input id="esNama" type="text" placeholder="Nama kamu" autocomplete="name"><div class="err-msg" id="errEsNama"></div></div>
+      <div><label for="esEmail">Email (opsional)</label><input id="esEmail" type="email" placeholder="nama@email.com" autocomplete="email"><div class="err-msg" id="errEsEmail"></div></div>
+    </div>
+    <div class="row">
+      <button class="btn coral" type="button" id="sendEssay">Kirim jawaban esai</button>
+      <button class="btn plain" type="button" id="copyAll">Salin semua jawaban</button>
+      <button class="btn sun" type="button" id="saveDraft">Simpan draft di browser</button>
+      <button class="btn plain" type="button" id="clearDraft">Hapus draft</button>
+    </div>
+    <p class="status" id="essayStatus" role="status" aria-live="polite"></p>
+  </section>
+
+  <section id="feedback">
+    <div class="fb">
+      <div>
+        <span class="eyebrow">Bagikan feedback</span>
+        <h2>Bagaimana pengalaman belajarmu?</h2>
+        <p class="sub">Sampaikan pendapatmu tentang materi dan pengalaman belajar. Isi formulir di samping, lalu kirim. Masukanmu langsung diterima pengelola.</p>
+        <svg class="stars" viewBox="0 0 250 48" aria-hidden="true">
+          <polygon points="24,4 30,18 45,19 33,29 37,44 24,36 11,44 15,29 3,19 18,18" class="f-sun o"/>
+          <polygon points="74,4 80,18 95,19 83,29 87,44 74,36 61,44 65,29 53,19 68,18" class="f-sun o"/>
+          <polygon points="124,4 130,18 145,19 133,29 137,44 124,36 111,44 115,29 103,19 118,18" class="f-sun o"/>
+          <polygon points="174,4 180,18 195,19 183,29 187,44 174,36 161,44 165,29 153,19 168,18" class="f-sun o"/>
+          <polygon points="224,4 230,18 245,19 233,29 237,44 224,36 211,44 215,29 203,19 218,18" class="f-surface o"/>
+        </svg>
+      </div>
+      <form id="fbForm" novalidate>
+        <div><label for="fbNama">Nama</label><input id="fbNama" type="text" placeholder="Nama kamu" autocomplete="name"><div class="err-msg" id="errNama"></div></div>
+        <div><label for="fbEmail">Email</label><input id="fbEmail" type="email" placeholder="nama@email.com" autocomplete="email"><div class="err-msg" id="errEmail"></div></div>
+        <div><label for="fbNilai">Seberapa bermanfaat materi ini?</label>
+          <select id="fbNilai"><option value="">Pilih penilaian</option><option>5 - Sangat bermanfaat</option><option>4 - Bermanfaat</option><option>3 - Cukup bermanfaat</option><option>2 - Kurang bermanfaat</option><option>1 - Tidak bermanfaat</option></select><div class="err-msg" id="errNilai"></div></div>
+        <div><label for="fbSaran">Feedback / saran</label><textarea id="fbSaran" placeholder="Tuliskan pendapat atau saran kamu..."></textarea><div class="err-msg" id="errSaran"></div></div>
+        <button class="btn teal" type="submit" id="fbSend">Kirim feedback</button>
+        <p class="status" id="fbStatus" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <strong>KinerjaConnect7</strong>
+  <p>Belajar berkomunikasi, memberi feedback, dan berkembang bersama.</p>
+  <p>© 2026 • Website pembelajaran</p>
+</footer>
+
+<script>
+(function(){
+  var KEY='kinerjaconnect7-draft';
+  var areas=[].slice.call(document.querySelectorAll('#essay textarea'));
+  var st=document.getElementById('essayStatus');
+  function safeGet(){try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}}
+  function safeSet(v){try{localStorage.setItem(KEY,JSON.stringify(v));return true}catch(e){return false}}
+  function say(el,msg,err){el.textContent=msg;el.className='status'+(err?' err':'')}
+  function refresh(){
+    var done=0;
+    areas.forEach(function(a){
+      var n=a.value.trim().length;
+      a.parentNode.querySelector('.count').textContent=a.value.length+' karakter';
+      a.parentNode.classList.toggle('done',n>0);
+      if(n>0)done++;
+    });
+    document.getElementById('meterFill').style.width=(done/6*100)+'%';
+    document.getElementById('meter').setAttribute('aria-valuenow',done);
+    document.getElementById('meterText').textContent=done+' dari 6 terjawab';
+    return done;
+  }
+  var saved=safeGet();
+  if(saved){areas.forEach(function(a){if(saved[a.id])a.value=saved[a.id]});}
+  areas.forEach(function(a){a.addEventListener('input',function(){refresh();say(st,'')})});
+  refresh();
+  function copyText(text,el,okMsg){
+    function fallback(){say(el,'Salin otomatis tidak didukung di sini. Blok dan salin teks secara manual.',true)}
+    try{
+      navigator.clipboard.writeText(text).then(function(){say(el,okMsg)},fallback);
+    }catch(e){fallback()}
+  }
+  document.getElementById('saveDraft').addEventListener('click',function(){
+    var o={};areas.forEach(function(a){o[a.id]=a.value});
+    say(st,safeSet(o)?'Draft tersimpan di browser ini.':'Draft tidak bisa disimpan di browser ini.',!1);
+  });
+  document.getElementById('clearDraft').addEventListener('click',function(){
+    try{localStorage.removeItem(KEY)}catch(e){}
+    areas.forEach(function(a){a.value=''});refresh();say(st,'Draft dan semua jawaban dihapus.');
+  });
+  document.getElementById('copyAll').addEventListener('click',function(){
+    var done=refresh();
+    if(done===0){say(st,'Isi minimal satu jawaban dulu sebelum menyalin.',true);return}
+    var qs=areas.map(function(a){return a.parentNode.querySelector('label').textContent});
+    var txt=areas.map(function(a,i){return (i+1)+'. '+qs[i]+'\n'+(a.value.trim()||'(belum dijawab)')}).join('\n\n');
+    copyText(txt,st,'Jawaban disalin ('+done+' dari 6 terisi).');
+  });
+  var ENDPOINT='https://formspree.io/f/moejekwq';
+  var sendBtn=document.getElementById('sendEssay');
+  ['EsNama','EsEmail'].forEach(function(k){document.getElementById('es'+k.slice(2)).addEventListener('input',function(){document.getElementById('err'+k).textContent='';say(st,'')})});
+  sendBtn.addEventListener('click',function(){
+    var done=refresh();
+    var nama=document.getElementById('esNama').value.trim();
+    var email=document.getElementById('esEmail').value.trim();
+    var ok=true;
+    document.getElementById('errEsNama').textContent='';document.getElementById('errEsEmail').textContent='';
+    if(!nama){document.getElementById('errEsNama').textContent='Isi nama kamu.';ok=false}
+    if(email&&!/^\S+@\S+\.\S+$/.test(email)){document.getElementById('errEsEmail').textContent='Isi email yang valid, misalnya nama@email.com.';ok=false}
+    if(done===0){say(st,'Isi minimal satu jawaban dulu sebelum mengirim.',true);return}
+    if(!ok){say(st,'Lengkapi isian yang ditandai.',true);return}
+    var qs=areas.map(function(a){return a.parentNode.querySelector('label').textContent});
+    var txt=areas.map(function(a,i){return (i+1)+'. '+qs[i]+'\n'+(a.value.trim()||'(belum dijawab)')}).join('\n\n');
+    var data={nama:nama,_subject:'Jawaban Latihan Esai KinerjaConnect7 - '+nama,message:txt};
+    if(email)data.email=email;
+    sendBtn.disabled=true;say(st,'Mengirim jawaban...');
+    fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(data)})
+      .then(function(r){return r.json().catch(function(){return {}}).then(function(j){return {ok:r.ok,j:j}})})
+      .then(function(res){
+        sendBtn.disabled=false;
+        if(res.ok){say(st,'Jawaban terkirim ('+done+' dari 6 terisi). Terima kasih, '+nama+'.')}
+        else{var m=(res.j&&res.j.errors||[]).map(function(e){return e.message}).join(' ');say(st,'Gagal mengirim. '+(m||'Coba lagi beberapa saat lagi.'),true)}
+      })
+      .catch(function(){sendBtn.disabled=false;say(st,'Tidak bisa terhubung ke Formspree. Periksa koneksi internet lalu coba lagi, atau pakai Salin semua jawaban.',true)});
+  });
+  var f=document.getElementById('fbForm'),fs=document.getElementById('fbStatus');
+  var ids=['Nama','Email','Nilai','Saran'];
+  ids.forEach(function(k){document.getElementById('fb'+k).addEventListener('input',function(){document.getElementById('err'+k).textContent='';say(fs,'')})});
+  f.addEventListener('submit',function(ev){
+    ev.preventDefault();
+    var v={Nama:document.getElementById('fbNama').value.trim(),Email:document.getElementById('fbEmail').value.trim(),Nilai:document.getElementById('fbNilai').value,Saran:document.getElementById('fbSaran').value.trim()};
+    var ok=true;
+    function bad(k,m){document.getElementById('err'+k).textContent=m;ok=false}
+    if(!v.Nama)bad('Nama','Isi nama kamu.');
+    if(!/^\S+@\S+\.\S+$/.test(v.Email))bad('Email','Isi email yang valid, misalnya nama@email.com.');
+    if(!v.Nilai)bad('Nilai','Pilih salah satu penilaian.');
+    if(!v.Saran)bad('Saran','Tulis pendapat atau saran singkat.');
+    if(!ok){say(fs,'Lengkapi isian yang ditandai.',true);return}
+    var btn=document.getElementById('fbSend');
+    var payload={nama:v.Nama,email:v.Email,penilaian:v.Nilai,message:v.Saran,_subject:'Feedback KinerjaConnect7 - '+v.Nama};
+    btn.disabled=true;say(fs,'Mengirim feedback...');
+    fetch('https://formspree.io/f/xeaealda',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)})
+      .then(function(r){return r.json().catch(function(){return {}}).then(function(j){return {ok:r.ok,j:j}})})
+      .then(function(res){
+        btn.disabled=false;
+        if(res.ok){f.reset();say(fs,'Feedback terkirim. Terima kasih, '+v.Nama+'.')}
+        else{var m=(res.j&&res.j.errors||[]).map(function(e){return e.message}).join(' ');say(fs,'Gagal mengirim. '+(m||'Coba lagi beberapa saat lagi.'),true)}
+      })
+      .catch(function(){btn.disabled=false;say(fs,'Tidak bisa terhubung ke Formspree. Periksa koneksi internet lalu coba lagi.',true)});
+  });
+})();
+</script>
+</body>
+</html>
